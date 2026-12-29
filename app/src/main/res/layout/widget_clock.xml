@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center_vertical"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp"
+    android:background="@drawable/widget_background">
+    <TextClock
+        android:id="@+id/widget_time"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:format24Hour="HH:mm"
+        android:format12Hour="h:mm"
+        android:textColor="#FFFFFFFF"
+        android:textSize="38sp"
+        android:fontFamily="sans"
+        android:includeFontPadding="false"
+        android:letterSpacing="-0.04" />
+    <TextView
+        android:id="@+id/widget_date"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="MONDAY, DECEMBER 29"
+        android:textColor="#CCFFFFFF"
+        android:textSize="10sp"
+        android:letterSpacing="0.08"
+        android:fontFamily="sans" />
+</LinearLayout>

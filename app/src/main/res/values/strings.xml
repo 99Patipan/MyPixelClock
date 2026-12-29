@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">My Pixel Clock</string>
+    <string name="widget_description">Minimal customizable clock widget</string>
+</resources>

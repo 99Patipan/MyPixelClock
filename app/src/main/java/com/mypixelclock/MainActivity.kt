@@ -1,6 +1,15 @@
 package com.mypixelclock
 
 import android.os.Bundle
+import android.text.format.DateFormat
+import android.widget.Toast
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
+import com.mypixelclock.widget.ClockWidgetProvider
+import java.util.Date
+import kotlinx.coroutines.delay
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -20,22 +29,39 @@ import androidx.compose.ui.unit.sp
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { ClockApp() }
+        val saved = ClockSettings.load(this)
+        setContent {
+            ClockApp(saved) { dark ->
+                val style = if (dark) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+                else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
+                enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+            }
+        }
     }
 }
 
 @Composable
-private fun ClockApp() {
-    var dark by remember { mutableStateOf(true) }
-    var showDate by remember { mutableStateOf(true) }
-    var use24 by remember { mutableStateOf(true) }
-    var fontSize by remember { mutableFloatStateOf(42f) }
+private fun ClockApp(saved: ClockSettings, onTheme: (Boolean) -> Unit) {
+    var dark by rememberSaveable { mutableStateOf(saved.dark) }
+    var showDate by rememberSaveable { mutableStateOf(saved.showDate) }
+    var use24 by rememberSaveable { mutableStateOf(saved.use24) }
+    var fontSize by rememberSaveable { mutableFloatStateOf(saved.fontSize) }
+    val context = LocalContext.current
+    val settings = ClockSettings(dark, showDate, use24, fontSize)
+    var now by remember { mutableStateOf(Date()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            now = Date()
+            delay(1000)
+        }
+    }
+    LaunchedEffect(dark) { onTheme(dark) }
     val bg = if (dark) Color(0xFF17191D) else Color(0xFFF2F3F5)
     val fg = if (dark) Color(0xFFF7F7F7) else Color(0xFF17191D)
     MaterialTheme(colorScheme = if (dark) darkColorScheme() else lightColorScheme()) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(
-                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(22.dp),
+                Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(22.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
@@ -50,9 +76,9 @@ private fun ClockApp() {
                     Modifier.fillMaxWidth().background(bg, RoundedCornerShape(22.dp)).padding(22.dp),
                     verticalArrangement = Arrangement.spacedBy(5.dp)
                 ) {
-                    Text(if (use24) "20:48" else "8:48", color = fg, fontSize = fontSize.sp, fontWeight = FontWeight.Light, letterSpacing = (-2).sp)
-                    if (showDate) Text("MONDAY, DECEMBER 29", color = fg.copy(alpha = .68f), fontSize = 11.sp, letterSpacing = 1.2.sp)
-                    Text("24-HOUR · MINIMAL 01", color = fg.copy(alpha = .42f), fontSize = 9.sp, letterSpacing = 1.sp)
+                    Text(DateFormat.format(settings.timePattern, now).toString(), color = fg, fontSize = fontSize.sp, fontWeight = FontWeight.Light, letterSpacing = (-2).sp)
+                    if (showDate) Text(DateFormat.format("EEEE, MMMM d", now).toString().uppercase(), color = fg.copy(alpha = .68f), fontSize = 11.sp, letterSpacing = 1.2.sp)
+                    Text(if (use24) "24-HOUR · MINIMAL 01" else "12-HOUR · MINIMAL 01", color = fg.copy(alpha = .42f), fontSize = 9.sp, letterSpacing = 1.sp)
                 }
                 Text("CUSTOMIZE", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -69,8 +95,12 @@ private fun ClockApp() {
                 }
                 Text("Clock size · ${fontSize.toInt()} sp")
                 Slider(value = fontSize, onValueChange = { fontSize = it }, valueRange = 24f..72f)
-                Button(onClick = { /* Settings screen preview only in starter build */ }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Apply settings (starter preview)")
+                Button(onClick = {
+                    settings.save(context)
+                    ClockWidgetProvider.updateAll(context)
+                    Toast.makeText(context, "บันทึกแล้ว", Toast.LENGTH_SHORT).show()
+                }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Apply to widget")
                 }
                 Text("เพิ่มวิดเจ็ต: กดค้างบนหน้า Home Screen → Widgets → My Pixel Clock", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

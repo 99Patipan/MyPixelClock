@@ -21,11 +21,13 @@
         android:fontFamily="sans"
         android:includeFontPadding="false"
         android:letterSpacing="-0.04" />
-    <TextView
+    <TextClock
         android:id="@+id/widget_date"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="MONDAY, DECEMBER 29"
+        android:format12Hour="EEEE, MMMM d"
+        android:format24Hour="EEEE, MMMM d"
+        android:textAllCaps="true"
         android:textColor="#CCFFFFFF"
         android:textSize="10sp"
         android:letterSpacing="0.08"

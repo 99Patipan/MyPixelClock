@@ -22,9 +22,6 @@ The APK is created at `app/build/outputs/apk/debug/app-debug.apk`.
 ## Add the widget
 Long-press the Android home screen → Widgets → My Pixel Clock.
 
-## Current starter scope
-- Compose-based app preview with Dark/Light toggle, date toggle, 12/24-hour preview, and font-size slider.
-- Resizable RemoteViews widget using TextClock.
-- GitHub Actions workflow for debug APK.
-
-Note: This is a starter scaffold, not yet the full customization engine. In this first build, app preview controls are not yet persisted to or synchronized with the Home Screen widget. That is the next implementation phase.
+## Features
+- Theme, date, 12/24-hour and size settings, saved and applied to the widget with "Apply to widget".
+- Tap the widget to open the app.
